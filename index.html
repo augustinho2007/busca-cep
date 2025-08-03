@@ -35,6 +35,8 @@ button:hover { background: #0056b3; }
 <p id="statusLog" class="status"></p>
 
 <script>
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+
 async function buscarCEP() {
   let cep = document.getElementById("cep").value.replace(/\D/g,'');
   if(cep.length !== 8){ mostrarStatus("statusCEP", "❌ CEP inválido", false); return; }
@@ -44,8 +46,12 @@ async function buscarCEP() {
     if(d.erro){ throw "CEP não encontrado"; }
     let log = abreviar(d.logradouro || "");
     let saida = `${cep.slice(0,2)}.${cep.slice(2,5)}-${cep.slice(5)}|${log}|${d.bairro}|${d.localidade} (${d.uf})`;
-    await navigator.clipboard.writeText(saida);
-    mostrarStatus("statusCEP", `✅ Copiado: ${saida}`, true);
+    if (isIOS) {
+        mostrarStatus("statusCEP", `📋 Copie manualmente: ${saida}`, true);
+    } else {
+        await navigator.clipboard.writeText(saida);
+        mostrarStatus("statusCEP", `✅ Copiado: ${saida}`, true);
+    }
   } catch(e){ mostrarStatus("statusCEP", `❌ ${e}`, false); }
 }
 
@@ -62,8 +68,12 @@ async function buscarLogradouro() {
     let cep = p.cep.replace(/\D/g,'');
     let log = abreviar(p.logradouro || "");
     let saida = `${cep.slice(0,2)}.${cep.slice(2,5)}-${cep.slice(5)}|${log}|${p.bairro}|${p.localidade} (${p.uf})`;
-    await navigator.clipboard.writeText(saida);
-    mostrarStatus("statusLog", `✅ Copiado: ${saida}`, true);
+    if (isIOS) {
+        mostrarStatus("statusLog", `📋 Copie manualmente: ${saida}`, true);
+    } else {
+        await navigator.clipboard.writeText(saida);
+        mostrarStatus("statusLog", `✅ Copiado: ${saida}`, true);
+    }
   } catch(e){ mostrarStatus("statusLog", `❌ ${e}`, false); }
 }
 
