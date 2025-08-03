@@ -11,9 +11,10 @@
 <style>
 body { font-family: Arial; text-align: center; background: #f8f9fa; margin: 0; padding: 20px; }
 h2 { color: #333; }
-input, button { padding: 8px; margin: 5px; font-size: 14px; }
+input, button, textarea { padding: 8px; margin: 5px; font-size: 14px; }
 button { cursor: pointer; background: #007bff; color: white; border: none; border-radius: 4px; }
 button:hover { background: #0056b3; }
+textarea { width: 90%; height: 50px; font-size: 14px; }
 .status { font-weight: bold; margin-top: 5px; }
 .sucesso { color: green; }
 .erro { color: red; }
@@ -34,6 +35,12 @@ button:hover { background: #0056b3; }
 <button onclick="buscarLogradouro()">Buscar</button>
 <p id="statusLog" class="status"></p>
 
+<!-- Área de saída e botão copiar -->
+<div style="margin-top:10px;">
+  <textarea id="saida" readonly></textarea><br>
+  <button onclick="copiarSaida()">📋 Copiar Resultado</button>
+</div>
+
 <script>
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
@@ -46,11 +53,12 @@ async function buscarCEP() {
     if(d.erro){ throw "CEP não encontrado"; }
     let log = abreviar(d.logradouro || "");
     let saida = `${cep.slice(0,2)}.${cep.slice(2,5)}-${cep.slice(5)}|${log}|${d.bairro}|${d.localidade} (${d.uf})`;
+    atualizarSaida(saida);
     if (isIOS) {
-        mostrarStatus("statusCEP", `📋 Copie manualmente: ${saida}`, true);
+        mostrarStatus("statusCEP", `📋 Copie manualmente usando o botão`, true);
     } else {
         await navigator.clipboard.writeText(saida);
-        mostrarStatus("statusCEP", `✅ Copiado: ${saida}`, true);
+        mostrarStatus("statusCEP", `✅ Copiado automaticamente`, true);
     }
   } catch(e){ mostrarStatus("statusCEP", `❌ ${e}`, false); }
 }
@@ -68,11 +76,12 @@ async function buscarLogradouro() {
     let cep = p.cep.replace(/\D/g,'');
     let log = abreviar(p.logradouro || "");
     let saida = `${cep.slice(0,2)}.${cep.slice(2,5)}-${cep.slice(5)}|${log}|${p.bairro}|${p.localidade} (${p.uf})`;
+    atualizarSaida(saida);
     if (isIOS) {
-        mostrarStatus("statusLog", `📋 Copie manualmente: ${saida}`, true);
+        mostrarStatus("statusLog", `📋 Copie manualmente usando o botão`, true);
     } else {
         await navigator.clipboard.writeText(saida);
-        mostrarStatus("statusLog", `✅ Copiado: ${saida}`, true);
+        mostrarStatus("statusLog", `✅ Copiado automaticamente`, true);
     }
   } catch(e){ mostrarStatus("statusLog", `❌ ${e}`, false); }
 }
@@ -86,6 +95,20 @@ function mostrarStatus(id, msg, sucesso){
   let el = document.getElementById(id);
   el.innerHTML = msg;
   el.className = sucesso ? "status sucesso" : "status erro";
+}
+
+function atualizarSaida(texto){
+  document.getElementById("saida").value = texto;
+}
+
+function copiarSaida(){
+  const texto = document.getElementById("saida").value;
+  if (!texto) { alert("Nenhum resultado para copiar."); return; }
+  navigator.clipboard.writeText(texto).then(() => {
+    alert("✅ Resultado copiado!");
+  }).catch(() => {
+    alert("📋 Copie manualmente: selecione o texto acima.");
+  });
 }
 
 if ('serviceWorker' in navigator) {
